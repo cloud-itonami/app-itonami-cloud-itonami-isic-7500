@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-7500
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.vetopscoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-7500")
+  (:iri-base "https://itonami.cloud/ns/vetops-coordination#")
+
+  (class :vetops-coordination/TreatmentProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:vetops-coordination/DomainGovernedArtifact])
+    (:primary-key :vetops-coordination/entityId)
+    (:required [:vetops-coordination/entityId :vetops-coordination/proposalId :vetops-coordination/submitterId :vetops-coordination/submittedAt :vetops-coordination/treatmentSummary :vetops-coordination/estimatedCost :vetops-coordination/urgencyLevel])
+    (:invariant "Every TreatmentProposal.submitterId must resolve to a PracticeFacility with activeStatus=true.")
+    (:meaning "Enforces that a treatment proposal can only be submitted by a registered and active practice facility."))
+
+  (class :vetops-coordination/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:vetops-coordination/DomainGovernedArtifact])
+    (:primary-key :vetops-coordination/entityId)
+    (:required [:vetops-coordination/entityId :vetops-coordination/decisionId :vetops-coordination/proposalRef :vetops-coordination/decisionOutcome :vetops-coordination/decidedAt :vetops-coordination/governorId :vetops-coordination/rationale])
+    (:invariant "An AdvisorOpinion.confidenceLevel must be >= 70 for the associated GovernanceDecision to be rendered without escalation.")
+    (:meaning "Ensures that advisor opinions carry sufficient confidence before the Governor may proceed to a decision."))
+
+  (class :vetops-coordination/AdvisorOpinion
+    (:extends [:kotoba/Resource])
+    (:implements [:vetops-coordination/DomainGovernedArtifact])
+    (:primary-key :vetops-coordination/entityId)
+    (:required [:vetops-coordination/entityId :vetops-coordination/opinionId :vetops-coordination/proposalRef :vetops-coordination/riskScore :vetops-coordination/recommendation :vetops-coordination/advisedAt :vetops-coordination/confidenceLevel])
+    (:invariant "Once AuditLedgerEntry.verified=true, no subsequent action may alter the entry's payloadHash or occurredAt fields.")
+    (:meaning "Prevents modification or deletion of audit ledger entries once they have been cryptographically verified."))
+
+  (class :vetops-coordination/PracticeFacility
+    (:extends [:kotoba/Resource])
+    (:implements [:vetops-coordination/DomainGovernedArtifact])
+    (:primary-key :vetops-coordination/entityId)
+    (:required [:vetops-coordination/entityId :vetops-coordination/facilityId :vetops-coordination/facilityName :vetops-coordination/licenseNumber :vetops-coordination/capacity :vetops-coordination/registeredAt :vetops-coordination/activeStatus])
+    (:invariant "If (now - CoordinationPhase.lastTransitionAt) > CoordinationPhase.timeoutSeconds, the phase must transition to escalate.")
+    (:meaning "Guarantees that no coordination phase exceeds its configured timeout without explicit escalation."))
+
+  (class :vetops-coordination/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:vetops-coordination/DomainGovernedArtifact])
+    (:primary-key :vetops-coordination/entityId)
+    (:required [:vetops-coordination/entityId :vetops-coordination/entryId :vetops-coordination/eventType :vetops-coordination/occurredAt :vetops-coordination/actorId :vetops-coordination/payloadHash :vetops-coordination/verified])
+    (:invariant "For any TreatmentProposal, at most one GovernanceDecision with decisionOutcome in {commit, hold, escalate} may exist.")
+    (:meaning "Ensures that a single treatment proposal receives at most one terminal governance decision."))
+
+  (class :vetops-coordination/CoordinationPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:vetops-coordination/DomainGovernedArtifact])
+    (:primary-key :vetops-coordination/entityId)
+    (:required [:vetops-coordination/entityId :vetops-coordination/phaseId :vetops-coordination/phaseName :vetops-coordination/sequenceOrder :vetops-coordination/isActive :vetops-coordination/timeoutSeconds :vetops-coordination/lastTransitionAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A named phase in the proposal-to-decision pipeline (proposal, advise, govern, decide, commit/hold/escalate)."))
+
+  (relation :vetops-coordination/proposalHasAdvisorOpinion
+    (:from :vetops-coordination/TreatmentProposal)
+    (:to :vetops-coordination/AdvisorOpinion)
+    (:foreign-key :vetops-coordination/entityId))
+
+  (relation :vetops-coordination/proposalHasGovernanceDecision
+    (:from :vetops-coordination/TreatmentProposal)
+    (:to :vetops-coordination/GovernanceDecision)
+    (:foreign-key :vetops-coordination/entityId))
+
+  (relation :vetops-coordination/facilitySubmitsProposals
+    (:from :vetops-coordination/PracticeFacility)
+    (:to :vetops-coordination/TreatmentProposal)
+    (:foreign-key :vetops-coordination/entityId))
+
+  (relation :vetops-coordination/decisionRecordedInLedger
+    (:from :vetops-coordination/GovernanceDecision)
+    (:to :vetops-coordination/AuditLedgerEntry)
+    (:foreign-key :vetops-coordination/entityId))
+
+  (relation :vetops-coordination/phaseGovernsDecision
+    (:from :vetops-coordination/CoordinationPhase)
+    (:to :vetops-coordination/GovernanceDecision)
+    (:foreign-key :vetops-coordination/entityId))
+
+  (action :vetops-coordination/submit-treatment-proposal
+    (:target :vetops-coordination/TreatmentProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new treatment proposal and transitions the coordination pipeline to the advise phase."))
+
+  (action :vetops-coordination/issue-advisor-opinion
+    (:target :vetops-coordination/AdvisorOpinion)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a structured advisory opinion against a pending treatment proposal."))
+
+  (action :vetops-coordination/render-governance-decision
+    (:target :vetops-coordination/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produces a commit, hold, or escalate decision based on accumulated advisor input."))
+
+  (action :vetops-coordination/append-audit-ledger-entry
+    (:target :vetops-coordination/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable, hash-verified entry to the audit ledger for any governance event."))
+
+  (action :vetops-coordination/activate-coordination-phase
+    (:target :vetops-coordination/CoordinationPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the pipeline to the specified phase and enforces timeout constraints."))
+
+)
