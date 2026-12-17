@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TreatmentProposal } from './TreatmentProposal.js';
+import type { Isic7500ConceptNode } from './Isic7500ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,39 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AdvisorOpinion {
+export namespace Isic7500CrosswalkEdge {
   export type PropertyKeys =
-    | 'advisedAt'
-    | 'confidenceLevel'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'opinionId'
-    | 'proposalRef'
-    | 'recommendation'
-    | 'riskScore'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly proposal: $SingleLinkAccessor<TreatmentProposal>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic7500ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdvisedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly advisedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceLevel'
+     *   display name: 'ConceptNodeId'
      */
-    readonly confidenceLevel: $PropType['integer'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +58,15 @@ export namespace AdvisorOpinion {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +82,33 @@ export namespace AdvisorOpinion {
     /**
      *   property status: active
      *
-     *   display name: 'OpinionId'
+     *   display name: 'MappingRelation'
      */
-    readonly opinionId: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposalRef'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proposalRef: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Recommendation'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recommendation: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiskScore'
+     *   display name: 'TargetConceptCode'
      */
-    readonly riskScore: $PropType['double'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,35 +124,35 @@ export namespace AdvisorOpinion {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AdvisorOpinion, AdvisorOpinion.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic7500CrosswalkEdge, Isic7500CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AdvisorOpinion.Props = keyof AdvisorOpinion.Props,
-  > = $Osdk.Instance<AdvisorOpinion, OPTIONS, K>;
+    K extends keyof Isic7500CrosswalkEdge.Props = keyof Isic7500CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic7500CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AdvisorOpinion.Props = keyof AdvisorOpinion.Props,
+    K extends keyof Isic7500CrosswalkEdge.Props = keyof Isic7500CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AdvisorOpinion extends $ObjectTypeDefinition {
+export interface Isic7500CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AdvisorOpinion';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic7500CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AdvisorOpinion.ObjectSet;
-    props: AdvisorOpinion.Props;
-    linksType: AdvisorOpinion.Links;
-    strictProps: AdvisorOpinion.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'AdvisorOpinion';
-    description: 'Structured advisory input provided by the Advisor phase before governance review.';
-    displayName: 'Advisor Opinion';
+    objectSet: Isic7500CrosswalkEdge.ObjectSet;
+    props: Isic7500CrosswalkEdge.Props;
+    linksType: Isic7500CrosswalkEdge.Links;
+    strictProps: Isic7500CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic7500CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-7500 concepts to external registries.';
+    displayName: 'ISIC-7500 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,30 +160,30 @@ export interface AdvisorOpinion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      proposal: $ObjectMetadata.Link<TreatmentProposal, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic7500ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AdvisedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      advisedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceLevel'
+       *   display name: 'ConceptNodeId'
        */
-      confidenceLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +193,15 @@ export interface AdvisorOpinion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +217,33 @@ export interface AdvisorOpinion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OpinionId'
+       *   display name: 'MappingRelation'
        */
-      opinionId: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposalRef'
+       *   display name: 'OntologyVerificationState'
        */
-      proposalRef: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Recommendation'
+       *   display name: 'RepositoryAnchorId'
        */
-      recommendation: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskScore'
+       *   display name: 'TargetConceptCode'
        */
-      riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,21 +257,21 @@ export interface AdvisorOpinion extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.AdvisorOpinion';
+    rid: 'ri.Isic7500CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const AdvisorOpinion = {
+export const Isic7500CrosswalkEdge = {
   type: 'object',
-  apiName: 'AdvisorOpinion',
+  apiName: 'Isic7500CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AdvisorOpinion',
+    rid: 'ri.Isic7500CrosswalkEdge',
   },
-} satisfies AdvisorOpinion & { internalDoNotUseMetadata: { rid: string } } as AdvisorOpinion;
+} satisfies Isic7500CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic7500CrosswalkEdge;
